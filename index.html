@@ -156,6 +156,7 @@ body{
       </div>
     </div>
     <button id="sBtn" type="button">Enter the house</button>
+    <button id="sBack" type="button" hidden>Leave lobby</button>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1077,7 +1078,7 @@ function buildDog(){
 /* ---------- Game state, player, Lee AI, input, loop ---------- */
 var state='title',elapsed=0,deadT=0,wasLocked=false,fearV=0,hbT=0,hintT=0,hintLast='',hintCool=0;
 var P={x:0,z:0,feet:0,layer:0,yaw:0,pitch:0,stam:100,exh:false,sprint:false,batt:100,adr:0,bottles:0,adrN:0,bob:0,moving:false,stepT:0,slowT:0,noDrain:0,sprayN:0,hidden:false,hx:0,hz:0,hy:0,search:null,battN:0,snackN:0,bootsN:0,planN:0,radioN:0,charm:0,quiet:0,outdoor:false,alive:true};
-var T=P; /* whoever the killer is currently hunting: the local player, or in co-op the nearest one */
+var TG=P; /* whoever the killer is currently hunting: the local player, or in co-op the nearest one */
 var NK=5,KEYIDS=['rusty','brass','iron','silver','gold'];
 var KEYDEFS={rusty:{name:'Rusty key'},brass:{name:'Brass key'},iron:{name:'Iron key'},silver:{name:'Silver key'},gold:{name:'Gold key'}};
 var KEYS={rusty:false,brass:false,iron:false,silver:false,gold:false};
@@ -1117,7 +1118,7 @@ function showScreen(mode){
   ctl.style.display='none';
   $('opts').style.display=(mode==='paused'||(NET.on&&mode!=='lobby'))?'none':'grid';
   $('mp').style.display=(mode==='title'&&!NET.on)?'grid':'none';
-  btn.style.display='';
+  btn.style.display='';$('sBack').hidden=true;
   refreshOpts();
   if(mode==='title'){
     titleText();
@@ -1153,7 +1154,7 @@ function keyCount(){var n=0;for(var i=0;i<KEYIDS.length;i++)if(KEYS[KEYIDS[i]])n
 function seededRandom(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
 function newGame(seed){
   selectHouse(house);KN=KNAMES[house];DIFF=DIFFS[diffKey];
-  NET.clearAv();T=P;P.alive=true;
+  NET.clearAv();TG=P;P.alive=true;
   var realRand=Math.random;
   if(seed!==undefined)Math.random=seededRandom(seed);
   try{cloneMaps();buildWorld();}finally{Math.random=realRand;}
@@ -1633,7 +1634,7 @@ function entNode(e){
   if(isS(l,cx,cy))l=Math.max(0,Math.min(NF-1,Math.round(stairY(l,e.x,e.z)/H)));
   return mkNode(l,cx,cy);
 }
-function playerNode(){return mkNode(T.layer,Math.floor(T.x/CS),Math.floor(T.z/CS));}
+function playerNode(){return mkNode(TG.layer,Math.floor(TG.x/CS),Math.floor(TG.z/CS));}
 function setPath(goal,e){e=e||lee;var p=bfs(entNode(e),goal);e.path=p||[];return !!p;}
 function pickPatrol(e){
   e=e||lee;var pool=PATROL;
@@ -1697,16 +1698,16 @@ function animLee(dt,spd){
 
 function updateLee(dt){
   if(lee.stun>0){lee.stun-=dt;lee.upper.rotation.x=.5;lee.light.intensity=.5+Math.random();syncEnt(lee);if(lee.stun<=0){lee.upper.rotation.x=.16;lee.light.intensity=lee.state==='chase'?1.8:1.3;}return;}
-  var dx=T.x-lee.x,dz=T.z-lee.z,dist=Math.hypot(dx,dz),dy=Math.abs(lee.y-T.feet);
-  var lay=isS(lee.layer,Math.floor(lee.x/CS),Math.floor(lee.z/CS))?T.layer:lee.layer;
-  var see=dist<DIFF.see&&dy<1.8&&los(lee.x,lee.z,T.x,T.z,lay);
-  var qm=T.quiet>0?.35:1,heard=dy<2.6&&((T.sprint&&dist<DIFF.hear*qm)||(T.moving&&dist<DIFF.walkHear*qm));
-  if(T.hidden){
+  var dx=TG.x-lee.x,dz=TG.z-lee.z,dist=Math.hypot(dx,dz),dy=Math.abs(lee.y-TG.feet);
+  var lay=isS(lee.layer,Math.floor(lee.x/CS),Math.floor(lee.z/CS))?TG.layer:lee.layer;
+  var see=dist<DIFF.see&&dy<1.8&&los(lee.x,lee.z,TG.x,TG.z,lay);
+  var qm=TG.quiet>0?.35:1,heard=dy<2.6&&((TG.sprint&&dist<DIFF.hear*qm)||(TG.moving&&dist<DIFF.walkHear*qm));
+  if(TG.hidden){
     see=false;heard=false;
-    var hd=Math.hypot(lee.x-T.hx,lee.z-T.hz);
-    if(hd<2.9&&Math.abs(lee.y-T.hy)<2&&!lee.checked){
+    var hd=Math.hypot(lee.x-TG.hx,lee.z-TG.hz);
+    if(hd<2.9&&Math.abs(lee.y-TG.hy)<2&&!lee.checked){
       lee.checked=true;
-      if(Math.random()<DIFF.check*(lee.state==='patrol'?.5:1)){if(T===P){if(caughtHiding())return;}else NET.sendTo(T.id,{t:'hidecheck'});}
+      if(Math.random()<DIFF.check*(lee.state==='patrol'?.5:1)){if(TG===P){if(caughtHiding())return;}else NET.sendTo(TG.id,{t:'hidecheck'});}
     }
     if(hd>6)lee.checked=false;
   }
@@ -1749,7 +1750,7 @@ function updateLee(dt){
   }
   syncEnt(lee);
   animLee(dt,spd);
-  if(dist<1.05&&dy<1.8&&(state==='play'||NET.on)&&T.alive!==false)catchPlayer(T);
+  if(dist<1.05&&dy<1.8&&(state==='play'||NET.on)&&TG.alive!==false)catchPlayer(TG);
 }
 /* ---- the dog: barks to call Flim, bites to slow you ---- */
 function startBark(dist){
@@ -1760,7 +1761,7 @@ function startBark(dist){
 }
 function biteLocal(){P.stam=0;P.exh=true;P.slowT=3;fearV=1;sfxBite();hint('The dog bit you. You are slowed.',2.6);}
 function dogBite(){
-  if(T!==P&&NET.on)NET.sendTo(T.id,{t:'bite'});else biteLocal();
+  if(TG!==P&&NET.on)NET.sendTo(TG.id,{t:'bite'});else biteLocal();
   dog.state='retreat';dog.timer=2.5;dog.cd=4;pickPatrol(dog);
 }
 function animDog(dt,spd){
@@ -1779,13 +1780,13 @@ function animDog(dt,spd){
 function updateDog(dt){
   if(!dog.active||!dog.g)return;
   if(dog.stun>0){dog.stun-=dt;syncEnt(dog);return;}
-  var dx=T.x-dog.x,dz=T.z-dog.z,dist=Math.hypot(dx,dz),dy=Math.abs(dog.y-T.feet);
-  var lay=isS(dog.layer,Math.floor(dog.x/CS),Math.floor(dog.z/CS))?T.layer:dog.layer;
-  var see=dist<DIFF.see*.8&&dy<1.8&&los(dog.x,dog.z,T.x,T.z,lay);
+  var dx=TG.x-dog.x,dz=TG.z-dog.z,dist=Math.hypot(dx,dz),dy=Math.abs(dog.y-TG.feet);
+  var lay=isS(dog.layer,Math.floor(dog.x/CS),Math.floor(dog.z/CS))?TG.layer:dog.layer;
+  var see=dist<DIFF.see*.8&&dy<1.8&&los(dog.x,dog.z,TG.x,TG.z,lay);
   var sense=see||(dist<4.2&&dy<2.2);
-  if(T.hidden){
+  if(TG.hidden){
     sense=false;
-    if(dist<2.8&&dy<2&&dog.cd<=0&&dog.state!=='chase'&&dog.state!=='bark'){if(T===P){exitHide();hint('The dog found you!',2.4);}else NET.sendTo(T.id,{t:'unhide'});startBark(dist);}
+    if(dist<2.8&&dy<2&&dog.cd<=0&&dog.state!=='chase'&&dog.state!=='bark'){if(TG===P){exitHide();hint('The dog found you!',2.4);}else NET.sendTo(TG.id,{t:'unhide'});startBark(dist);}
   }
   dog.cd-=dt;
   if(noise&&!noise.dogHandled){
@@ -1808,7 +1809,7 @@ function updateDog(dt){
     else dog.lost+=dt;
     dog.repath-=dt;
     if(dog.repath<=0){dog.repath=.3;setPath(playerNode(),dog);}
-    if(dist<2.6&&dy<1.4&&los(dog.x,dog.z,T.x,T.z,lay)){
+    if(dist<2.6&&dy<1.4&&los(dog.x,dog.z,TG.x,TG.z,lay)){
       if(dist>.6){dog.x+=dx/dist*spd*dt;dog.z+=dz/dist*spd*dt;dog.path=[];face(dog,dx,dz,dt);}
     }else follow(dog,dt,spd);
     if(dog.lost>3){dog.state='wander';pickPatrol(dog);}
@@ -1889,10 +1890,10 @@ function pickTarget(){
   var best=null,bd=1e9;
   var c=[];if(P.alive)c.push(P);NET.list().forEach(function(r){if(r.alive)c.push(r);});
   c.forEach(function(q){
-    var d=Math.hypot(lee.x-q.x,lee.z-q.z)+Math.abs(lee.y-q.feet)*3+(q.hidden?5:0)-(q===T?3:0);
+    var d=Math.hypot(lee.x-q.x,lee.z-q.z)+Math.abs(lee.y-q.feet)*3+(q.hidden?5:0)-(q===TG?3:0);
     if(d<bd){bd=d;best=q;}
   });
-  T=best||P;
+  TG=best||P;
 }
 function worldTick(dt){
   if(!NET.on){updateLee(dt);updateDog(dt);return;}
@@ -2073,7 +2074,7 @@ function showLobby(){
   $('sText').textContent='Room code: '+NET.code+'. Players ('+lobbyNames().length+'/4): '+lobbyNames().join(', ')+'.'+(NET.host?' Pick the house and difficulty, then start. Keep this tab open while you play.':' Waiting for the host to start...');
   $('sCtl').style.display='none';
   $('opts').style.display=NET.host?'grid':'none';$('mp').style.display='none';
-  $('sBtn').textContent='Start game';$('sBtn').style.display=NET.host?'':'none';
+  $('sBtn').textContent='Start game';$('sBtn').style.display=NET.host?'':'none';$('sBack').hidden=false;
   screenEl.dataset.mode='lobby';screenEl.hidden=false;hudEl.hidden=true;
 }
 NET.lobbyChanged=function(){if(NET.host)NET.broadcast({t:'lobby',list:lobbyNames()});};
@@ -2085,10 +2086,13 @@ NET.hostStart=function(tries){
   NET.code=newCode();NET.host=true;NET.me=0;mpInfo('Creating a room...');
   var pr;try{pr=new Peer('lbh-'+NET.code,{debug:0});}catch(e){mpInfo('Could not start multiplayer here.');NET.host=false;return;}
   NET.peer=pr;
-  pr.on('open',function(){NET.on=false;showLobby();});
+  var isOpen=false;
+  pr.on('open',function(){isOpen=true;NET.on=false;showLobby();});
+  pr.on('disconnected',function(){try{if(!pr.destroyed)pr.reconnect();}catch(e){}});
   pr.on('error',function(err){
+    if(isOpen)return; /* a failed guest connection must never end the room */
     if(err&&err.type==='unavailable-id'&&(tries||0)<4){NET.hostStart((tries||0)+1);return;}
-    mpInfo('Multiplayer error: '+(err&&err.type?err.type:'unknown')+'. Network may block peer connections.');NET.host=false;
+    mpInfo('Multiplayer error: '+(err&&err.type?err.type:'unknown')+'. Your network may block peer connections.');NET.host=false;
   });
   pr.on('connection',function(conn){
     if(NET.started||Object.keys(NET.peers).length>=3){conn.on('open',function(){try{conn.send({t:'full'});}catch(e){}setTimeout(function(){conn.close();},300);});return;}
@@ -2137,6 +2141,9 @@ NET.leave=function(keepUI){
 };
 NET.startGame=function(){
   if(!NET.host)return;
+  try{NET.startGame2();}catch(e){$('sText').textContent='Could not start: '+(e&&e.message?e.message:e);}
+};
+NET.startGame2=function(){
   NET.seed=(Math.random()*1e9)|0;
   var plist=[{id:0,n:'Player 1'}].concat(NET.list().map(function(r){return {id:r.id,n:r.name};}));
   NET.broadcast({t:'init',seed:NET.seed,house:house,diff:diffKey,players:plist});
@@ -2282,6 +2289,7 @@ NET.tick=function(dt){
 };
 
 /* ---- title screen buttons ---- */
+$('sBack').addEventListener('click',function(){NET.leave(true);NET.on=false;NET.host=false;state='title';hudEl.hidden=true;newGame();titleText();showScreen('title');mpInfo('');});
 $('mpHost').addEventListener('click',function(){NET.hostStart(0);});
 $('mpJoin').addEventListener('click',function(){NET.join($('mpCode').value);});
 /* ---- boot ---- */
