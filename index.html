@@ -81,6 +81,7 @@ body{
 .card .seg button.on{border-color:var(--blue);color:var(--paper);background:rgba(79,120,214,.2)}
 .card .seg button:hover{background:rgba(79,120,214,.35);color:var(--paper)}
 #mp{display:grid;gap:6px}
+#mp input#mpName{width:9em;letter-spacing:.04em;text-transform:none}
 #mp input{width:5.5em;padding:9px 8px;background:transparent;border:1px solid #2a3340;color:var(--paper);font:600 13px var(--mono);letter-spacing:.2em;text-align:center;text-transform:uppercase;-webkit-user-select:text;user-select:text}
 #mpInfo{font-size:12px;min-height:1.2em}
 #dDesc{font-size:12px;min-height:2.8em}
@@ -156,7 +157,7 @@ body{
       </div>
       <p id="dDesc"></p>
       <div class="mp" id="mp">
-        <div class="seg"><button type="button" id="mpHost">Host co-op</button><input id="mpCode" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters"><button type="button" id="mpJoin">Join</button></div>
+        <div class="seg"><input id="mpName" maxlength="12" placeholder="Your name" aria-label="Your name" autocomplete="off"><button type="button" id="mpHost">Host co-op</button><input id="mpCode" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters"><button type="button" id="mpJoin">Join</button></div>
         <p id="mpInfo"></p>
       </div>
     </div>
@@ -2059,13 +2060,30 @@ NET.send=function(m){if(NET.conn&&NET.conn.open){try{NET.conn.send(m);}catch(e){
 NET.sendTo=function(id,m){var c=NET.peers[id];if(c&&c.open){try{c.send(m);}catch(e){}}};
 NET.broadcast=function(m){for(var k in NET.peers)NET.sendTo(k,m);};
 NET.othersAlive=function(){return NET.list().some(function(r){return r.alive;});};
-function mkAvatar(ci){
+function myName(){
+  var v='';try{v=$('mpName').value||'';}catch(e){}
+  v=v.replace(/[^\w \-.]/g,'').trim().slice(0,12);
+  if(v){try{localStorage.setItem('lbh-name',v);}catch(e){}}
+  return v;
+}
+function nameTag(name,col){
+  var c=document.createElement('canvas');c.width=256;c.height=64;
+  var g=c.getContext('2d');
+  g.font='600 30px monospace';g.textAlign='center';g.textBaseline='middle';
+  g.lineWidth=6;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(name,128,32);
+  g.fillStyle='#'+('000000'+col.toString(16)).slice(-6);g.fillText(name,128,32);
+  var t=new THREE.CanvasTexture(c);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));
+  sp.scale.set(1.4,.35,1);sp.position.set(0,2.0,0);return sp;
+}
+function mkAvatar(ci,name){
   var g=new THREE.Group(),col=CICOL[ci%4];
   function bx(w,h,d,c,e,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c,emissive:e,emissiveIntensity:.5}));m.position.set(0,y,z||0);g.add(m);return m;}
   bx(.4,.6,.25,0x222833,0x080a10,.3);
   bx(.5,.8,.3,col,col,1.0);
   bx(.3,.3,.3,0xd8b894,0x3a2a1a,1.6);
   var lamp=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.2),new THREE.MeshBasicMaterial({color:0xfff0c0}));lamp.position.set(0,1.45,-.25);g.add(lamp);
+  g.add(nameTag(name||'Player',col));
   scene.add(g);return g;
 }
 NET.clearAv=function(){for(var k in NET.avs){scene.remove(NET.avs[k]);}NET.avs={};};
@@ -2073,7 +2091,7 @@ function ui(id){return $(id);}
 function mpInfo(t){var e=$('mpInfo');if(e)e.textContent=t||'';}
 
 /* ---- lobby ---- */
-function lobbyNames(){return NET.host?['You (host)'].concat(NET.list().map(function(r){return r.name;})):NET.lobby;}
+function lobbyNames(){return NET.host?[(myName()||'You')+' (host)'].concat(NET.list().map(function(r){return r.name;})):NET.lobby;}
 function showLobby(){
   $('sTitle').className='';$('sTitle').textContent='Co-op lobby';
   $('sText').textContent='Room code: '+NET.code+'. Players ('+lobbyNames().length+'/4): '+lobbyNames().join(', ')+'.'+(NET.host?' Pick the house and difficulty, then start. Keep this tab open while you play.':' Waiting for the host to start...');
@@ -2130,7 +2148,7 @@ NET.join=function(code){
   pr.on('open',function(){
     var c=pr.connect('lbh-'+code,{reliable:true,serialization:'json'});
     NET.conn=c;
-    c.on('open',function(){opened=true;c.send({t:'hello',n:'Player'});});
+    c.on('open',function(){opened=true;c.send({t:'hello',n:myName()||'Player'});});
     c.on('data',guestMsg);
     c.on('close',function(){if(!opened)return;if(NET.on&&!NET.ended){NET.ended=true;NET.lostHost=true;if(state==='play'||state==='spectate')showEnd(false);}else if(!NET.on){NET.leave();showScreen('title');mpInfo('The host closed the room.');}});
   });
@@ -2150,7 +2168,7 @@ NET.startGame=function(){
 };
 NET.startGame2=function(){
   NET.seed=(Math.random()*1e9)|0;
-  var plist=[{id:0,n:'Player 1'}].concat(NET.list().map(function(r){return {id:r.id,n:r.name};}));
+  var plist=[{id:0,n:myName()||'Host'}].concat(NET.list().map(function(r){return {id:r.id,n:r.name};}));
   NET.broadcast({t:'init',seed:NET.seed,house:house,diff:diffKey,players:plist});
   NET.begin(NET.seed,0,plist);
 };
@@ -2170,7 +2188,7 @@ function hostLoot(id,def){
 function hostMsg(id,m){
   var r=NET.players[id];if(!m||!r)return;
   switch(m.t){
-    case 'hello':r.name=(m.n||'Player')+' '+(id+1);NET.lobbyChanged();showLobby();break;
+    case 'hello':r.name=String(m.n||'Player').slice(0,12);NET.lobbyChanged();showLobby();break;
     case 'p':r.x=m.x;r.z=m.z;r.feet=m.f;r.layer=m.l;r.yaw=m.y;r.pitch=m.pi;r.hidden=!!m.h;r.hx=m.hx;r.hz=m.hz;r.hy=m.hy;r.sprint=!!m.s;r.moving=!!m.m;r.quiet=m.q?10:0;
       if(r.fresh){r.fresh=false;r.ax=r.x;r.az=r.z;r.ay=r.feet;r.ayaw=r.yaw;}break;
     case 'door':{
@@ -2283,7 +2301,7 @@ NET.tick=function(dt){
   NET.list().forEach(function(r){
     if(r.fresh)return;
     r.ax+=(r.x-r.ax)*k;r.az+=(r.z-r.az)*k;r.ay+=(r.feet-r.ay)*k;r.ayaw=lerpAng(r.ayaw,r.yaw,k);
-    var av=NET.avs[r.id];if(!av){av=NET.avs[r.id]=mkAvatar(r.ci);}
+    var av=NET.avs[r.id];if(!av){av=NET.avs[r.id]=mkAvatar(r.ci,r.name);}
     av.visible=r.alive&&!r.hidden;av.position.set(r.ax,r.ay,r.az);av.rotation.y=r.ayaw;
   });
   if(NET.host){NET.snapT-=dt;if(NET.snapT<=0){NET.snapT=.066;NET.sendSnap();}}
@@ -2297,6 +2315,8 @@ NET.tick=function(dt){
 $('sBack').addEventListener('click',function(){NET.leave(true);NET.on=false;NET.host=false;state='title';hudEl.hidden=true;newGame();titleText();showScreen('title');mpInfo('');});
 $('mpHost').addEventListener('click',function(){NET.hostStart(0);});
 $('mpJoin').addEventListener('click',function(){NET.join($('mpCode').value);});
+
+try{var sv=localStorage.getItem('lbh-name');if(sv)$('mpName').value=sv;}catch(e){}
 /* ---- boot ---- */
 if(typeof THREE==='undefined'||!renderer){
   $('sTitle').textContent='Cannot start';
