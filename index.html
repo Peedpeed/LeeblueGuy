@@ -1518,6 +1518,7 @@ function showScreen(mode){
     T1.textContent='Paused';tx.textContent='The house waits.';btn.textContent='Resume';
   }
   if(mode==='won'||mode==='dead'||mode==='over')tx.innerHTML+=rewardText(mode);
+  if(!NET.on&&(mode==='won'||mode==='dead'||mode==='over'||mode==='paused')){$('sBack').hidden=false;$('sBack').textContent='Main menu';}
   screenEl.dataset.mode=mode;screenEl.hidden=false;
   dailyRefresh();
   setTimeout(function(){try{btn.focus({preventScroll:true})}catch(e){}},50);
@@ -2760,7 +2761,7 @@ function showLobby(){
   $('lobbySlots').innerHTML=h;$('lobbyCode').textContent=NET.code||'';$('lobbyLink').value=inviteLink();
   $('lobby').style.display='grid';
   $('shop').style.display='none';$('jr').style.display='none';$('sShop').hidden=$('sJr').hidden=true;
-  $('sBtn').textContent='Start game';$('sBtn').style.display=NET.host?'':'none';$('sBack').hidden=false;$('sCoop').hidden=true;$('sHow').hidden=true;
+  $('sBtn').textContent='Start game';$('sBtn').style.display=NET.host?'':'none';$('sBack').hidden=false;$('sBack').textContent='Leave lobby';$('sCoop').hidden=true;$('sHow').hidden=true;
   screenEl.dataset.mode='lobby';screenEl.hidden=false;hudEl.hidden=true;
 }
 $('lobbyCopy').addEventListener('click',function(){
@@ -3002,7 +3003,9 @@ NET.tick=function(dt){
 };
 
 /* ---- title screen buttons ---- */
-$('sBack').addEventListener('click',function(){NET.leave(true);NET.on=false;NET.host=false;state='title';hudEl.hidden=true;newGame();titleText();showScreen('title');mpInfo('');});
+$('sBack').addEventListener('click',function(){
+  if(!NET.on){state='title';hudEl.hidden=true;$('btns').hidden=true;$('stick').hidden=true;$('hideov').hidden=true;$('prompt').hidden=true;menuView='play';if(document.exitPointerLock)try{document.exitPointerLock()}catch(e){}newGame();titleText();showScreen('title');return;}
+  NET.leave(true);NET.on=false;NET.host=false;state='title';hudEl.hidden=true;newGame();titleText();showScreen('title');mpInfo('');});
 $('mpHost').addEventListener('click',function(){NET.hostStart(0);});
 $('mpJoin').addEventListener('click',function(){NET.join($('mpCode').value);});
 
