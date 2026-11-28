@@ -179,6 +179,27 @@ body.calm #flash.on{animation:none;opacity:.3}
 .slot.on{border:1px solid var(--c);color:var(--paper);background:rgba(255,255,255,.04)}.slot.on i{background:var(--c);box-shadow:0 0 8px var(--c)}
 #dDesc{font-size:12px;min-height:2.6em}
 #sBest{font-size:12px;min-height:1.2em;color:#d9c785}
+#shop,#jr{display:none;gap:8px}
+#jr{max-height:min(70vh,520px);overflow:auto}
+#shopCoins{font:600 13px var(--mono);color:#e8d98a}
+.shrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid #2a3340;background:rgba(255,255,255,.03)}
+.shrow u{text-decoration:none;font-size:24px}.shrow b{font:600 12px var(--mono);color:var(--paper)}.shrow b span{color:#e8d98a;font-weight:600}
+.shrow small{display:block;font:11px/1.35 var(--mono);color:#7c879a}
+.shrow button{min-width:54px;padding:8px 10px;background:rgba(79,120,214,.18);border:1px solid var(--blue);color:var(--paper);font:600 12px var(--mono);cursor:pointer}
+.shrow button:disabled{opacity:.35;cursor:default}
+.tiny{font-size:11px!important;color:#7c879a!important}
+#jr section,#jovBody section{display:grid;gap:6px;margin-bottom:12px}
+#jr h4,#jovBody h4{margin:6px 0 2px;font:600 13px var(--mono);letter-spacing:.08em;color:var(--paper)}#jr h4 small,#jovBody h4 small{color:#7c879a}
+.pg{padding:8px 10px;border-left:2px solid #6a5a34;background:rgba(214,190,120,.06)}
+.pg b{color:#e8dcb0;font:600 12px var(--mono)}.pg p{margin:4px 0 0;font:13px/1.5 var(--display);color:#cfc6a8}
+.pg.dim{opacity:.45}.pg.end{border-color:var(--blue);background:rgba(79,120,214,.1)}
+#note{position:fixed;z-index:9;left:50%;top:calc(var(--si-t) + 54px*var(--u));transform:translateX(-50%);width:min(90vw,400px);pointer-events:none}
+#note .paper{pointer-events:auto;display:grid;gap:6px;padding:12px 14px;background:#d8ceaa;color:#2a2418;border-radius:3px;box-shadow:0 10px 40px rgba(0,0,0,.7);font-family:var(--display)}
+#note b{font-size:17px}#note p{margin:0;font-size:14px;line-height:1.5}#note small{font:10px var(--mono);color:#6a5e3c}
+#note button{justify-self:end;padding:5px 12px;background:#2a2418;color:#e8dcb0;border:0;font:600 11px var(--mono);cursor:pointer}
+#jov{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,460px);max-height:88vh;overflow:auto;box-sizing:border-box;padding:14px;background:rgba(4,6,10,.97);border:1px solid #2a3340;border-radius:14px}
+#jov .ih{display:flex;justify-content:space-between;align-items:center;font-family:var(--display);font-size:20px;color:var(--paper);margin-bottom:8px}
+#jov .ih button{padding:5px 10px;background:transparent;color:var(--paper);border:1px solid #3a4658;font:600 11px var(--mono);cursor:pointer;border-radius:8px}
 #screen[data-mode="paused"] .menu{grid-template-columns:1fr;max-width:420px;text-align:center}
 #screen[data-mode="paused"] .mright{display:none}
 #screen[data-mode="paused"] .mnav{justify-items:center}
@@ -249,16 +270,23 @@ body.lowfx #grain,body.calm #grain{display:none}
   <label>Look sensitivity <input id="sSens" type="range" min="0.4" max="2.2" step="0.1"></label>
   <label>Brightness <input id="sBright" type="range" min="0.7" max="1.7" step="0.05"></label>
   <label class="ck"><input id="sCalm" type="checkbox"> Reduced flicker (gentler lights, no strobing)</label>
+  <label class="ck"><input id="sAutoDoor" type="checkbox"> Open doors automatically when you walk into them</label>
+  <label class="ck"><input id="sAutoTake" type="checkbox"> Take an item automatically when you open its cabinet</label>
+  <label class="ck"><input id="sAutoSprint" type="checkbox"> Auto-sprint when the stick is pushed to the edge (touch)</label>
+  <label>On-screen button and HUD size <input id="sHud" type="range" min="0.7" max="1.4" step="0.05"></label>
   <label class="ck"><input id="sAssist" type="checkbox"> Assist: always show the killer, where he looks and where he is heading on the map</label>
   <label class="ck"><input id="sPerf" type="checkbox"> Performance mode (fewer lights, lower resolution)</label>
   <div class="ih"><span>Records</span></div>
   <pre id="setRec"></pre>
 </div>
+<div id="note" hidden><div class="paper"><b id="noteT"></b><p id="noteX"></p><small id="noteN"></small><button type="button" id="noteX2">Close</button></div></div>
+<div id="jov" hidden><div class="ih"><span>Journal</span><button type="button" id="jovX">Close</button></div><div id="jovBody"></div></div>
 <div id="inv" hidden>
   <div class="ih"><span>Inventory</span><button type="button" id="invX">Close</button></div>
   <div><h4>Carried</h4><div class="srow" id="invBag"></div></div>
   <div><h4>Hands (always ready)</h4><div class="srow" id="invHand"></div></div>
   <div id="invD" hidden><b id="invDn"></b><p id="invDd"></p><div class="acts"><button type="button" class="act" id="invUse">Use</button><button type="button" class="act" id="invMove">To hands</button><button type="button" class="act" id="invDrop">Drop</button></div></div>
+  <button type="button" class="act" id="invJr">Journal</button>
   <p class="in">You can carry two kinds of item and hold two in your hands. When you are full, drop something to pick up something new.</p>
 </div>
 <div id="stick" hidden><i></i></div>
@@ -278,6 +306,8 @@ body.lowfx #grain,body.calm #grain{display:none}
       <nav class="mnav">
         <button id="sBtn" type="button">Enter the house</button>
         <button id="sCoop" type="button">Co-op</button>
+        <button id="sShop" type="button">Shop</button>
+        <button id="sJr" type="button">Journal</button>
         <button id="sHow" type="button">How to play</button>
         <button id="sSet" type="button">Settings</button>
         <button id="sBack" type="button" hidden>Leave lobby</button>
@@ -306,6 +336,13 @@ body.lowfx #grain,body.calm #grain{display:none}
         <p id="dDesc"></p>
         <p id="sBest"></p>
       </div>
+      <div id="shop">
+        <h3>Shop</h3>
+        <p id="shopCoins"></p>
+        <div id="shopList"></div>
+        <p class="tiny">Things you buy are used up in your next run. Earn coins by escaping, escaping fast, finding pages and reviving friends.</p>
+      </div>
+      <div id="jr"><h3>Journal</h3><div id="jrBody"></div></div>
       <div class="mp" id="mp">
         <h3>Play together</h3>
         <label for="mpName">Your name</label>
@@ -791,7 +828,7 @@ function resize(){
   var w=window.innerWidth,h=window.innerHeight;
   if(renderer)renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
-  var u=Math.max(.6,Math.min(1.3,Math.min(w/820,h/440)));try{document.documentElement.style.setProperty('--u',u.toFixed(3));}catch(e){}
+  var u=Math.max(.45,Math.min(1.8,Math.min(w/820,h/440)*((typeof S!=='undefined'&&S&&S.hud)||1)));try{document.documentElement.style.setProperty('--u',u.toFixed(3));}catch(e){}
 }
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',function(){setTimeout(resize,250);});
 
@@ -1064,6 +1101,7 @@ function assignLoot(){
   var empty=shuffle(conts.filter(function(o){return !o.loot&&!inStudy(o)}));
   for(var t in DIFF.loose)for(var n=0;n<DIFF.loose[t];n++){var e=empty.pop();if(!e)break;e.loot={t:t};}
   conts.forEach(function(o){if(!o.loot)o.loot=rollLoot();});
+  placeNotes();
   conts.forEach(function(o){setContItem(o,o.loot);});
 }
 /* An item lying on the floor: laid on its side if tall, turned at random, lowest point exactly on the ground. */
@@ -1193,6 +1231,9 @@ function buildItemMesh(def){
   }else if(t==='radio'){
     var rm=new THREE.MeshStandardMaterial({color:0x3a2a1c,roughness:.7,emissive:0x1a1008,emissiveIntensity:.9});
     box(g,rm,.3,.2,.12,0,0,0);box(g,M.metal,.12,.12,.02,-.06,0,.07);box(g,M.metal,.02,.3,.02,.1,.22,0);g.add(glow(0xffb060,.8));
+  }else if(t==='note'){
+    var nm=new THREE.MeshStandardMaterial({color:0xd9cfa8,roughness:1,emissive:0x3a3014,emissiveIntensity:.8});
+    box(g,nm,.26,.012,.34,0,0,0);box(g,nm,.26,.012,.12,0,.01,.1).rotation.x=-.25;g.add(glow(0xffe9a8,.9));
   }else if(t==='scope'){
     var scm=new THREE.MeshStandardMaterial({color:0x22262e,roughness:.5,emissive:0x0a0c10,emissiveIntensity:.9});
     box(g,scm,.28,.2,.08,0,0,0);box(g,new THREE.MeshBasicMaterial({color:0x4fd07a}),.22,.14,.01,0,0,.045);box(g,M.metal,.015,.14,.015,.1,.16,0);g.add(glow(0x5fe08a,.8));
@@ -1404,8 +1445,13 @@ function showScreen(mode){
   var T1=$('sTitle'),tx=$('sText'),ctl=$('sCtl'),btn=$('sBtn');
   T1.className='';
   ctl.style.display='none';
-  var coopV=mode==='title'&&!NET.on&&menuView==='coop';
-  $('opts').style.display=(mode==='paused'||(NET.on&&mode!=='lobby')||coopV)?'none':'grid';
+  var coopV=mode==='title'&&!NET.on&&menuView==='coop',panelV=mode==='title'&&!NET.on&&(menuView==='shop'||menuView==='journal');
+  $('opts').style.display=(mode==='paused'||(NET.on&&mode!=='lobby')||coopV||panelV)?'none':'grid';
+  $('shop').style.display=(mode==='title'&&!NET.on&&menuView==='shop')?'grid':'none';
+  $('jr').style.display=(mode==='title'&&!NET.on&&menuView==='journal')?'grid':'none';
+  $('sShop').hidden=$('sJr').hidden=!(mode==='title'&&!NET.on);$('sJr').textContent=menuView==='journal'?'Back to solo':'Journal';
+  if(menuView==='shop'&&mode==='title')renderShop();else $('sShop').textContent='Shop - '+ECO.coins;
+  if(menuView==='journal'&&mode==='title')renderJournal();
   $('mp').style.display=(coopV)?'grid':'none';
   $('lobby').style.display='none';
   $('sCoop').hidden=!(mode==='title'&&!NET.on);$('sCoop').textContent=menuView==='coop'?'Back to solo':'Co-op';
@@ -1418,7 +1464,7 @@ function showScreen(mode){
     ctl.innerHTML=touchUI
       ?'Left thumb: walk. Right thumb: look.<br>SPRINT sits above the stick. USE opens, picks up, searches and hides.<br>BAG opens your inventory: you carry two kinds of item, plus two in your hands that are always one tap away. MAP shows the full map; the mini-map stays top left.<br>Co-op: Ping, Warn and Chat, and USE on a downed friend to revive.'
       :'WASD or arrows: walk. Mouse: look (click to capture). Shift: sprint.<br>E: use, pick up, search, hide. 1 and 2: your hands. Q bottle, F spray, R adrenaline.<br>I: bag. M: map. Co-op: G ping, H warn, T chat, hold E on a downed friend to revive.';
-    btn.textContent=menuView==='coop'?'Play solo':'Enter the house';
+    btn.textContent=menuView!=='play'?'Play solo':'Enter the house';
   }else if(mode==='dead'){
     T1.className='bad';T1.textContent=house===1?'Flim got you.':(house===2?'The Elf got you.':'He got you.');
     tx.textContent=KN+' caught you after '+mmss(elapsed)+'. Keys found: '+keyCount()+' of '+NK+'.';
@@ -1438,6 +1484,7 @@ function showScreen(mode){
   }else{
     T1.textContent='Paused';tx.textContent='The house waits.';btn.textContent='Resume';
   }
+  if(mode==='won'||mode==='dead'||mode==='over')tx.innerHTML+=rewardText(mode);
   screenEl.dataset.mode=mode;screenEl.hidden=false;
   setTimeout(function(){try{btn.focus({preventScroll:true})}catch(e){}},50);
 }
@@ -1460,7 +1507,7 @@ function newGame(seed){
   P.stam=100;P.exh=false;P.batt=100;P.adr=0;P.bottles=0;P.adrN=0;P.bob=0;P.sprint=false;P.slowT=0;
   P.battN=0;P.snackN=0;P.bootsN=0;P.planN=0;P.radioN=0;P.scopeN=0;P.scopeT=0;P.noiseV=0;P.charm=0;P.quiet=0;P.outdoor=false;
   for(var ki=0;ki<KEYIDS.length;ki++)KEYS[KEYIDS[ki]]=false;
-  P.slot=[null,null,null,null];P.hideObj=null;inp.latch=false;inp.autoRun=false;try{$('bRun').classList.remove('on');}catch(e){}P.noDrain=0;P.sprayN=0;P.hidden=false;P.search=null;$('hideov').hidden=true;$('hideov').className='';lee.stun=0;dog.stun=0;lee.checked=false;lee.pause=0;dog.pause=0;lee.breathT=0;lee.humT=3;lee.humI=0;dog.jT=0;dog.gT=0;
+  P.slot=[null,null,null,null];P.stashDone=false;P.paid=false;P.revs=0;P.hideObj=null;inp.latch=false;inp.autoRun=false;try{$('bRun').classList.remove('on');}catch(e){}P.noDrain=0;P.sprayN=0;P.hidden=false;P.search=null;$('hideov').hidden=true;$('hideov').className='';lee.stun=0;dog.stun=0;lee.checked=false;lee.pause=0;dog.pause=0;lee.breathT=0;lee.humT=3;lee.humI=0;dog.jT=0;dog.gT=0;
   elapsed=0;noise=null;proj=null;fearV=0;
   lee.x=(kl.x+.5)*CS;lee.z=(kl.y+.5)*CS;lee.layer=kl.l;lee.y=kl.l*H;lee.state='patrol';lee.path=[];lee.walkT=0;lee.rot=0;
   lee.lost=0;lee.last=null;lee.repath=0;lee.searchT=0;lee.heardCd=0;lee.thumpPrev=0;lee.jT=0;
@@ -1481,6 +1528,7 @@ function startPlay(){
   screenEl.hidden=true;hudEl.hidden=false;
   $('stick').hidden=true;$('btns').hidden=!touchUI;
   state='play';$('bPing').hidden=!NET.on;$('bChat').hidden=!NET.on;$('bWarn').hidden=!NET.on;
+  if(elapsed<1)grantStash();
   if(elapsed<1)hint('Find five keys hidden around the place. Get out through the front door'+(house===2?' gate':'')+'.',4.5);
   if(!touchUI){try{var pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
 }
@@ -1913,6 +1961,7 @@ $('mFloor').addEventListener('click',function(){mapFloor=(floorShown()+1)%NF;ref
 /* ---- items, doors, searching, hiding ---- */
 function pickup(it){if(it.def.t!=='key'&&!canTake(it.def.t)){hint('Inventory full. Open it and drop something first.',2.8);return;}it.got=true;it.m.visible=false;if(NET.on&&!NET.host){NET.send({t:'pick',i:items.indexOf(it)});return;}giveItem(it.def);}
 function giveItem(d){
+  if(d.t==='note'){sfxPick();learnNote(d.id,true);return;}
   if(d.t!=='key'&&!canTake(d.t)){dropAtFeet(d);sfxPick();hint('Inventory full. It fell to the floor.',3);return;}
   sfxPick();
   if(d.t==='key'){
@@ -1993,7 +2042,7 @@ function updateDoors(dt){
 }
 
 var tgt=null;
-var ITEMNAME={scope:'spy monitor',batt:'battery',bottle:'bottle',snack:'energy bar',adr:'adrenaline',spray:'pepper spray',boots:'soft boots',charm:'lucky charm',plan:'floor plan',radio:'wind-up radio'};
+var ITEMNAME={note:'torn page',scope:'spy monitor',batt:'battery',bottle:'bottle',snack:'energy bar',adr:'adrenaline',spray:'pepper spray',boots:'soft boots',charm:'lucky charm',plan:'floor plan',radio:'wind-up radio'};
 function findTarget(){
   var best=1e9,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);tgt=null;
   function consider(kind,obj,wx,wz,l,label,range){
@@ -2024,6 +2073,9 @@ function updateInteract(dt){
   var el=$('prompt');
   if(tgt){el.textContent=(touchUI?'':'E: ')+tgt.label;el.hidden=false;}else el.hidden=true;
   updateCtxBtn();
+  doorCool-=dt;takeCool-=dt;
+  if(tgt&&S.autoDoor&&tgt.kind==='door'&&doorCool<=0&&P.moving&&!tgt.obj.locked&&!tgt.obj.target&&Math.hypot(P.x-tgt.obj.wx,P.z-tgt.obj.wz)<1.45){doorCool=.9;useAction();}
+  else if(tgt&&S.autoTake&&tgt.kind==='take'&&takeCool<=0&&tgt.obj.loot&&(tgt.obj.loot.t==='key'||canTake(tgt.obj.loot.t))){takeCool=.6;useAction();}
   var pg=$('prog');
   if(P.search){
     P.search.t+=dt/(P.search.revive?3.2:DIFF.search);
@@ -2103,7 +2155,7 @@ function doorKey(o){for(var k in doors)if(doors[k]===o)return k;return '';}
 function finishSearch(){if(P.search&&P.search.revive)doRevive(P.search.c);}
 function openCont(c){c.searched=true;if(!c.loot)hint('Empty.',1.4);}
 function applyOpened(c,def){if(!c)return;c.searched=true;if(def&&(!c.loot||c.loot.t!==def.t||c.loot.id!==def.id)){c.loot=def;setContItem(c,def);}if(!def&&!c.taken){c.loot=null;}}
-function applyTaken(c){if(!c)return;c.taken=true;c.loot=null;c.searched=true;}
+function applyTaken(c){if(!c)return;if(c.loot&&c.loot.t==='note'&&!c.taken)learnNote(c.loot.id,false);c.taken=true;c.loot=null;c.searched=true;}
 function cancelSearch(){if(!P.search)return;P.search=null;hint('Interrupted.',1.2);}
 function enterHide(o){
   if((lee.state==='chase'&&lee.lost<1)||dog.state==='chase'||dog.state==='bark'){hint('Too late. They are watching you.',2.2);return;}
@@ -2516,7 +2568,7 @@ function holdBtn(id,on,off){
   var up=function(){b.classList.remove('down');if(off)off();};
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);
 }
-var autoOn=true;
+var autoOn=true,doorCool=0,takeCool=0;
 $('bRun').addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();inp.latch=!inp.latch;$('bRun').classList.toggle('on',inp.latch);});
 $('bAuto').classList.add('on');
 $('bAuto').addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();autoOn=!autoOn;$('bAuto').classList.toggle('on',autoOn);if(!autoOn)inp.autoRun=false;hint(autoOn?'Auto-sprint on: push the stick to the edge to run.':'Auto-sprint off.',1.8);});
@@ -2648,6 +2700,7 @@ function showLobby(){
   var h='';for(var i=0;i<4;i++){var nm=names[i];h+='<div class="slot'+(nm?' on':'')+'" style="--c:#'+('000000'+CICOL[i].toString(16)).slice(-6)+'"><i></i><b>'+(nm?esc(nm):'Waiting...')+'</b>'+(i===0&&nm?'<small>Host</small>':'')+'</div>';}
   $('lobbySlots').innerHTML=h;$('lobbyCode').textContent=NET.code||'';$('lobbyLink').value=inviteLink();
   $('lobby').style.display='grid';
+  $('shop').style.display='none';$('jr').style.display='none';$('sShop').hidden=$('sJr').hidden=true;
   $('sBtn').textContent='Start game';$('sBtn').style.display=NET.host?'':'none';$('sBack').hidden=false;$('sCoop').hidden=true;$('sHow').hidden=true;
   screenEl.dataset.mode='lobby';screenEl.hidden=false;hudEl.hidden=true;
 }
@@ -2753,7 +2806,7 @@ function hostMsg(id,m){
       if(o.locked){if(KEYS.rusty){o.locked=false;mapState[o.l][o.y][o.x]='d';if(o.plate){o.plate.emissive.setHex(0x2fd05a);o.plate.color.setHex(0x083010);}}else break;}
       if(o.target===0)openDoor(o,2);else closeDoor(o);break;}
     case 'open':{var c=conts[m.i];if(!c||c.searched)break;c.searched=true;emitNoise(c.wx,c.wz,c.l,4);NET.broadcast({t:'opened',i:m.i,d:c.loot||null});break;}
-    case 'take':{var c2=conts[m.i];if(!c2||!c2.searched||!c2.loot)break;var ld=c2.loot;c2.loot=null;c2.taken=true;hostLoot(id,ld);NET.broadcast({t:'taken',i:m.i});break;}
+    case 'take':{var c2=conts[m.i];if(!c2||!c2.searched||!c2.loot)break;var ld=c2.loot;if(ld.t==='note')learnNote(ld.id,false);c2.loot=null;c2.taken=true;hostLoot(id,ld);NET.broadcast({t:'taken',i:m.i});break;}
     case 'drop':{var dd=cleanDrop(m.d);if(dd){spawnDrop(dd);NET.broadcast({t:'newitem',d:dd});}break;}
     case 'pick':{var it=items[m.i];if(!it||it.got)break;it.got=true;it.m.visible=false;hostLoot(id,it.def);break;}
     case 'noise':emitNoise(m.x,m.z,m.l,m.r);break;
@@ -2903,7 +2956,7 @@ try{var sv=localStorage.getItem('lbh-name');if(sv)$('mpName').value=sv;}catch(e)
   setTimeout(function(){NET.join(m[1]);},500);
 }();
 /* ---------- Settings, saved records, revive, pings, shared map ---------- */
-var S={vol:.9,sens:1,bright:1,calm:false,perf:false,assist:false};
+var S={vol:.9,sens:1,bright:1,calm:false,perf:false,assist:false,autoDoor:true,autoTake:false,autoSprint:true,hud:1};
 var SAVE={};
 try{var sv0=JSON.parse(localStorage.getItem('lbh-set')||'null');if(sv0)for(var sk in S)if(sk in sv0)S[sk]=sv0[sk];}catch(e){}
 try{SAVE=JSON.parse(localStorage.getItem('lbh-save')||'{}')||{};}catch(e){SAVE={};}
@@ -2912,6 +2965,7 @@ function saveRec(){try{localStorage.setItem('lbh-save',JSON.stringify(SAVE));}ca
 function applyVol(){if(master&&AC)master.gain.value=.9*S.vol;}
 function applySet(){
   applyVol();
+  autoOn=!!S.autoSprint;try{$('bAuto').classList.toggle('on',autoOn);}catch(e){}
   document.body.classList.toggle('calm',!!S.calm);document.body.classList.toggle('lowfx',!!S.perf);
   if(renderer){renderer.setPixelRatio(S.perf?1:Math.min(window.devicePixelRatio||1,1.5));resize();}
 }
@@ -2921,11 +2975,11 @@ function getRec(h,d,co){return SAVE[recKey(h,d,co)]||null;}
 var lastBest=false;
 function recordWin(t){
   var k=recKey(house,diffKey,NET.on),r=SAVE[k]||(SAVE[k]={wins:0,losses:0,best:0});
-  r.wins++;lastBest=!r.best||t<r.best;if(lastBest)r.best=Math.round(t);saveRec();
+  r.wins++;lastBest=!r.best||t<r.best;if(lastBest)r.best=Math.round(t);saveRec();payReward(true,t);
 }
 function recordLoss(){
   var k=recKey(house,diffKey,NET.on),r=SAVE[k]||(SAVE[k]={wins:0,losses:0,best:0});
-  r.losses++;saveRec();
+  r.losses++;saveRec();payReward(false,elapsed);
 }
 function bestText(){
   var out=[],a=getRec(house,diffKey,false),b=getRec(house,diffKey,true);
@@ -2945,7 +2999,7 @@ function recordsHtml(){
 function openSet(){$('setRec').textContent=recordsHtml();$('setp').hidden=false;}
 function closeSet(){$('setp').hidden=true;}
 function syncSetUI(){
-  $('sVol').value=S.vol;$('sSens').value=S.sens;$('sBright').value=S.bright;$('sCalm').checked=!!S.calm;$('sAssist').checked=!!S.assist;$('sPerf').checked=!!S.perf;
+  $('sVol').value=S.vol;$('sSens').value=S.sens;$('sBright').value=S.bright;$('sCalm').checked=!!S.calm;$('sAssist').checked=!!S.assist;$('sPerf').checked=!!S.perf;$('sAutoDoor').checked=!!S.autoDoor;$('sAutoTake').checked=!!S.autoTake;$('sAutoSprint').checked=!!S.autoSprint;$('sHud').value=S.hud;
 }
 $('sSet').addEventListener('click',function(){syncSetUI();openSet();});
 $('setX').addEventListener('click',closeSet);
@@ -2954,6 +3008,10 @@ $('sSens').addEventListener('input',function(){S.sens=+this.value;saveSet();});
 $('sBright').addEventListener('input',function(){S.bright=+this.value;saveSet();});
 $('sCalm').addEventListener('change',function(){S.calm=this.checked;saveSet();applySet();});
 $('sAssist').addEventListener('change',function(){S.assist=this.checked;saveSet();});
+$('sAutoDoor').addEventListener('change',function(){S.autoDoor=this.checked;saveSet();});
+$('sAutoTake').addEventListener('change',function(){S.autoTake=this.checked;saveSet();});
+$('sAutoSprint').addEventListener('change',function(){S.autoSprint=this.checked;saveSet();applySet();});
+$('sHud').addEventListener('input',function(){S.hud=+this.value;saveSet();resize();});
 $('sPerf').addEventListener('change',function(){S.perf=this.checked;saveSet();applySet();});
 function saveLast(){try{localStorage.setItem('lbh-last',JSON.stringify({h:house,d:diffKey}));}catch(e){}}
 function loadLast(){try{var l=JSON.parse(localStorage.getItem('lbh-last')||'null');if(l&&l.h>=0&&l.h<HOUSES.length&&DIFFS[l.d]){house=l.h;diffKey=l.d;}}catch(e){}}
@@ -2967,7 +3025,7 @@ function reviveLocal(x,z,l){
   if(!touchUI){try{var pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
 }
 function doRevive(rec){
-  P.search=null;
+  P.search=null;P.revs=(P.revs||0)+1;
   if(NET.host)hostRevive(0,rec.id);else NET.send({t:'revive',id:rec.id});
 }
 function hostRevive(by,id){
@@ -3062,7 +3120,7 @@ function say(i){
   if(NET.host){doSay(m);NET.broadcast(m);}else{NET.send({t:'say',i:i});doSay(m);}
 }
 function setChat(o){chatOpen=!!o&&NET.on&&(state==='play'||state==='spectate');$('chatm').hidden=!chatOpen;}
-(function(){
+!function(){
   var m=$('chatm');
   SAYS.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=(i+1)+'  '+t;
     b.addEventListener('pointerdown',function(ev){ev.preventDefault();ev.stopPropagation();say(i);setChat(false);});m.appendChild(b);});
@@ -3074,7 +3132,7 @@ function setChat(o){chatOpen=!!o&&NET.on&&(state==='play'||state==='spectate');$
     }
   },true);
   $('bChat').addEventListener('pointerdown',function(ev){ev.preventDefault();ev.stopPropagation();setChat(!chatOpen);});
-})();
+}();
 function updateBubbles(dt){
   for(var i=bubbles.length-1;i>=0;i--){var b=bubbles[i];b.t-=dt;if(b.t<=0||!b.av.parent){if(b.av.remove)b.av.remove(b.s);bubbles.splice(i,1);continue;}b.s.material.opacity=Math.min(1,b.t/.8);}
 }
@@ -3116,6 +3174,119 @@ function updateFx(dt){
   }
   dust.geometry.attributes.position.needsUpdate=true;
 }
+/* ---- story pages, coins, stash and shop ---- */
+var NOTE_DATA=[
+ {name:"Lee Blue's house",notes:[
+  {t:'Rule One',x:'Whoever wrote the rules of this house used a ruler and a very steady hand. RULE ONE: nobody leaves before dinner is finished. Dinner has not been finished for eleven years.'},
+  {t:'A Place at the Table',x:'Four chairs, and one is always pulled out. Mother used to say a house with an empty chair is a house waiting for good news. Lee set the table again this morning.'},
+  {t:'The Mask',x:'Behind the kitchen: a basin of cold water and a photograph of a tall boy with a bandaged face and no glasses. The fire was never Lee\'s fault. He has never believed that.'},
+  {t:'Ana\'s Letter',x:'Dear Lee, I am going to the coast. Please stop locking the doors, I will write when I land. Love, Ana. The creases are worn through from being folded and unfolded so many times.'},
+  {t:'Five Keys',x:'Lee had five locks made so Ana could not leave without him noticing. Ana is gone, but the locks stayed. He hides the keys so that nobody wanders off, and so that nobody forgets to stay.'},
+  {t:'Last Entry',x:'If you are reading this, the front door still works. Lee does not hate you. He is only afraid of an empty table. Go before he finishes setting it.'}],
+  ending:'The porch air feels enormous. Behind you the curtains twitch. Through the glass a very tall shape sets a fifth plate on the table, slowly, and for the first time in years the plate stays clean. You decide to mail Ana a letter of your own. Someone should tell her the house is still waiting.'},
+ {name:"Flim's house",notes:[
+  {t:'Neighborhood Watch',x:'Flim\'s name heads the watch list, in his own handwriting. Three burglaries on this street. He stopped sleeping after the second. The mask came after the third.'},
+  {t:'Good Boy',x:'A leash on a hook and a bowl that has never been empty. The dog is the only one allowed at the window, and the only one Flim trusts to tell a friend from a thief.'},
+  {t:'Break-In Report',x:'The police report says nothing was taken. Underneath, Flim wrote: THEY TOOK MY QUIET. Now everything he owns creaks on purpose, so that nobody can sneak up on him again.'},
+  {t:'Spare Bowl',x:'Two bowls by the back door. One says GUS. The other says GUEST, and it is dusty. Every night Flim hopes a guest will come and prove him wrong. Nobody has stayed long enough.'},
+  {t:'Training Notes',x:'If the dog barks, stand still and hide before he finishes. If the dog sits, you are not a threat. If the dog follows you, Flim has already decided.'},
+  {t:'Locksmith\'s Receipt',x:'Five locks, paid in cash. A sticky note: "Make the keys hard to find, not hard to use. I want them to know they can leave."'}],
+  ending:'Gus is waiting at the gate when you step through. He does not bark. He sits, tail sweeping the dust, the way he does for anyone who is not a threat. Behind you a small masked figure watches from the window and, for the first time in a year, lets the curtain fall without checking the lock.'},
+ {name:"The Elf's tower",notes:[
+  {t:'Ground Floor',x:'The Elf keeps the tower like a lighthouse for lost travelers: five floors of rooms saved for guests. The bell on his hat rings so nobody mistakes him for the wind.'},
+  {t:'Rooms to Let',x:'A ledger of names, each one crossed out except the last. Every guest asked to stay one more night. The Elf is very bad at saying goodbye.'},
+  {t:'The Garden Window',x:'Dried herbs on the sills and a tiny pair of boots by the stove. He is shorter than he wishes, and the stairs are long. He climbs them every night to check that nobody has slipped out.'},
+  {t:'The Bell',x:'A brass bell the size of a bucket, cracked down one side. It used to ring at dawn. Now it rings only when someone tries a door. He hears everything in his tower.'},
+  {t:'The Hooks',x:'Five hooks: rusty, brass, iron, silver, gold. Every door he locked was another night of company. The last hook is already empty.'},
+  {t:'Folded Small',x:'The gate opens from the inside if you carry all five. Do not run past the bell. Walk softly and the Elf will take you for a friend.'}],
+  ending:'The gate swings shut with a small, sad clink. High above, the cracked bell sounds once, not an alarm this time but a goodbye. A light comes on in the topmost window: the Elf, climbing the stairs again, listening for footsteps that are not there.'}
+];
+var FOUND={},ECO={coins:40,stash:{}},runNotes=0,lastReward=null,noteTO=0;
+try{FOUND=JSON.parse(localStorage.getItem('lbh-notes')||'{}')||{};}catch(e){FOUND={};}
+try{var eco0=JSON.parse(localStorage.getItem('lbh-eco')||'null');if(eco0){ECO.coins=eco0.coins|0;ECO.stash=eco0.stash||{};}}catch(e){}
+function saveFound(){try{localStorage.setItem('lbh-notes',JSON.stringify(FOUND));}catch(e){}}
+function saveEco(){try{localStorage.setItem('lbh-eco',JSON.stringify(ECO));}catch(e){}}
+function haveNote(h,i){return(FOUND[h]||[]).indexOf(i)>=0;}
+function houseDone(h){var d=NOTE_DATA[h];if(!d)return false;for(var i=0;i<d.notes.length;i++)if(!haveNote(h,i))return false;return true;}
+function learnNote(i,show){
+  var d=NOTE_DATA[house];if(!d||!d.notes[i])return;
+  var arr=FOUND[house]||(FOUND[house]=[]),fresh=arr.indexOf(i)<0;
+  if(fresh){arr.push(i);saveFound();runNotes++;}
+  if(show)showNote(i,fresh);else if(fresh)hint('A page was found: '+d.notes[i].t+'.',2.6);
+}
+function showNote(i,fresh){
+  var d=NOTE_DATA[house],n=d.notes[i],cnt=(FOUND[house]||[]).length;
+  $('noteT').textContent=n.t;$('noteX').textContent=n.x;
+  $('noteN').textContent=d.name+' - page '+cnt+' of '+d.notes.length+(fresh?'':' (read before)')+(cnt===d.notes.length?' - the ending is unlocked':'');
+  $('note').hidden=false;clearTimeout(noteTO);noteTO=setTimeout(closeNote,18000);
+}
+function closeNote(){$('note').hidden=true;}
+$('noteX2').addEventListener('click',closeNote);
+/* journal */
+function journalHtml(){
+  var h='';
+  NOTE_DATA.forEach(function(d,hi){
+    var n=0;d.notes.forEach(function(x,i){if(haveNote(hi,i))n++;});
+    h+='<section><h4>'+d.name+' <small>'+n+'/'+d.notes.length+'</small></h4>';
+    d.notes.forEach(function(x,i){h+=haveNote(hi,i)?'<div class="pg"><b>'+x.t+'</b><p>'+x.x+'</p></div>':'<div class="pg dim"><b>???</b><p>A page you have not found yet.</p></div>';});
+    h+=n===d.notes.length?'<div class="pg end"><b>Ending</b><p>'+d.ending+'</p></div>':'<div class="pg dim"><b>Ending</b><p>Find every page of this house to read how it ends.</p></div>';
+    h+='</section>';
+  });
+  return h;
+}
+function renderJournal(){$('jrBody').innerHTML=journalHtml();}
+$('invJr').addEventListener('click',function(){$('jovBody').innerHTML=journalHtml();$('jov').hidden=false;});
+$('jovX').addEventListener('click',function(){$('jov').hidden=true;});
+/* shop: things you buy are used up in your next run */
+var CAT=[{t:'bottle',price:10},{t:'batt',price:15},{t:'snack',price:15},{t:'spray',price:25},{t:'boots',price:25},{t:'adr',price:30},{t:'radio',price:35},{t:'plan',price:40},{t:'charm',price:60},{t:'scope',price:80}];
+function owned(t){return ECO.stash[t]|0;}
+function renderShop(){
+  $('shopCoins').textContent='Coins: '+ECO.coins;
+  var h='';
+  CAT.forEach(function(c){
+    var it=HBX[c.t],n=owned(c.t),mx=it.max||3,can=ECO.coins>=c.price&&n<mx;
+    h+='<div class="shrow"><u>'+it.ic+'</u><div><b>'+it.n+(n?' <span>x'+n+' in stash</span>':'')+'</b><small>'+it.d+'</small></div><button type="button" data-buy="'+c.t+'"'+(can?'':' disabled')+'>'+(n>=mx?'Max':c.price)+'</button></div>';
+  });
+  $('shopList').innerHTML=h;
+  try{$('sShop').textContent=menuView==='shop'?'Back to solo':'Shop - '+ECO.coins;}catch(e){}
+}
+$('shopList').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-buy]'):null;if(!b)return;
+  var c=null;CAT.forEach(function(x){if(x.t===b.getAttribute('data-buy'))c=x;});if(!c)return;
+  var it=HBX[c.t];if(ECO.coins<c.price||owned(c.t)>=(it.max||3))return;
+  ECO.coins-=c.price;ECO.stash[c.t]=owned(c.t)+1;saveEco();sfxPick();renderShop();
+});
+function grantStash(){
+  runNotes=0;if(P.stashDone)return;P.stashDone=true;
+  var got=[];
+  CAT.forEach(function(c){var it=HBX[c.t],n=owned(c.t);while(n>0&&canTake(c.t)){P[it.f]++;n--;got.push(it.n);}ECO.stash[c.t]=n;});
+  if(got.length){saveEco();updateHUD();hint('From your stash: '+got.join(', ')+'.',4.5);}
+}
+/* coins */
+function payReward(win,t){
+  if(P.paid)return;P.paid=true;
+  var parts=[],g=0;
+  if(win){var b={easy:30,normal:50,nightmare:90}[diffKey]||50;g+=b;parts.push('escape +'+b);if(t<420){g+=20;parts.push('fast +20');}else if(t<720){g+=10;parts.push('quick +10');}}
+  else{var c=8+4*keyCount();g+=c;parts.push('effort +'+c);}
+  if(runNotes){var n=10*runNotes;g+=n;parts.push('new pages +'+n);}
+  if(P.revs){var r=15*P.revs;g+=r;parts.push('revives +'+r);}
+  ECO.coins+=g;saveEco();lastReward={g:g,parts:parts};
+}
+function placeNotes(){
+  var d=NOTE_DATA[house];if(!d)return;
+  var pool=shuffle(conts.filter(function(o){return !inStudy(o)&&!o.loot;})),rep=shuffle(conts.filter(function(o){return !inStudy(o)&&o.loot&&o.loot.t!=='key'&&o.loot.t!=='note';}));
+  for(var i=0;i<d.notes.length;i++){var o=pool.pop()||rep.pop();if(o)o.loot={t:'note',id:i};}
+}
+function rewardText(mode){
+  var s='';
+  if(lastReward)s+=' Coins +'+lastReward.g+' ('+lastReward.parts.join(', ')+'). You have '+ECO.coins+'.';
+  var h='';
+  if(mode==='won'&&houseDone(house))h='<br><br><em>'+NOTE_DATA[house].ending+'</em>';
+  else if(mode==='won'){var n=(FOUND[house]||[]).length,t=NOTE_DATA[house].notes.length;h='<br><br>Pages found: '+n+' of '+t+'. Find them all to unlock this house\'s ending.';}
+  return s+h;
+}
+$('sShop').addEventListener('click',function(){menuView=menuView==='shop'?'play':'shop';showScreen('title');});
+$('sJr').addEventListener('click',function(){menuView=menuView==='journal'?'play':'journal';showScreen('title');});
 /* ---- boot ---- */
 if(typeof THREE==='undefined'||!renderer){
   $('sTitle').textContent='Cannot start';
